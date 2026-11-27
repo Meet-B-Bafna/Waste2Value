@@ -33,7 +33,7 @@ collection = db["waste_predictions"]
 counter_collection = db["counters"]
 
 # Configuration
-CONFIDENCE_THRESHOLD = 0.25
+CONFIDENCE_THRESHOLD = 0.50
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
 @app.route("/", methods=["GET"])

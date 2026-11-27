@@ -12,16 +12,27 @@ async function main() {
     const latitude = 18.745294493185465;
     const longitude = 73.41349853746718;
 
-    // Temporary test boundary: approximately 500 m around your location.
-    const offset = 0.005;
+    // Temporary test boundary: approximately 6 km radius.
+    const radiusInMeters = 6000;
 
-    const ring = [
-      [longitude - offset, latitude - offset],
-      [longitude + offset, latitude - offset],
-      [longitude + offset, latitude + offset],
-      [longitude - offset, latitude + offset],
-      [longitude - offset, latitude - offset],
-    ];
+    const latitudeOffset = radiusInMeters / 111320;
+    const longitudeOffset =
+      radiusInMeters /
+      (111320 * Math.cos((latitude * Math.PI) / 180));
+
+    const ring: number[][] = [];
+
+    for (let i = 0; i <= 64; i++) {
+      const angle = (i / 64) * 2 * Math.PI;
+
+      const pointLongitude =
+        longitude + longitudeOffset * Math.cos(angle);
+
+      const pointLatitude =
+        latitude + latitudeOffset * Math.sin(angle);
+
+      ring.push([pointLongitude, pointLatitude]);
+    }
 
     await Municipality.findOneAndUpdate(
       { name: "waste2value-test" },
@@ -35,10 +46,16 @@ async function main() {
         },
         isActive: true,
       },
-      { upsert: true, new: true, runValidators: true }
+      {
+        upsert: true,
+        new: true,
+        runValidators: true,
+      }
     );
 
-    console.log("Temporary test municipality created successfully.");
+    console.log(
+      "Temporary test municipality with an approximately 6 km radius created successfully."
+    );
   } catch (error) {
     console.error("Error:", error);
     process.exitCode = 1;
